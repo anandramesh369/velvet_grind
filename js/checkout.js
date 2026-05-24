@@ -287,7 +287,7 @@ document.getElementById("checkoutBackToPersonal").addEventListener("click", () =
 document.getElementById("checkoutBtn").addEventListener("click", () => {
   const app = getApp();
   if (!app.isLoggedIn()) {
-    app.openLoginModal();
+    app.requireAuth({ type: "checkout" });
     return;
   }
   if (app.cart.length === 0) {

@@ -14,8 +14,20 @@ const clearCartBtn = document.getElementById("clearCartBtn");
 const toast = document.getElementById("toast");
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.querySelector(".nav-links");
+const authPromptModal = document.getElementById("authPromptModal");
+const closeAuthPrompt = document.getElementById("closeAuthPrompt");
+const authPromptSignIn = document.getElementById("authPromptSignIn");
+const authPromptCancel = document.getElementById("authPromptCancel");
 const loginModal = document.getElementById("loginModal");
 const loginForm = document.getElementById("loginForm");
+const loginModalLead = document.getElementById("loginModalLead");
+const loginOtpSection = document.getElementById("loginOtpSection");
+const loginOtpInput = document.getElementById("loginOtp");
+const loginOtpHint = document.getElementById("loginOtpHint");
+const loginProfileSection = document.getElementById("loginProfileSection");
+const sendOtpBtn = document.getElementById("sendOtpBtn");
+const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+const loginSubmitLabel = document.getElementById("loginSubmitLabel");
 const closeLogin = document.getElementById("closeLogin");
 const accountModal = document.getElementById("accountModal");
 const accountDetails = document.getElementById("accountDetails");
@@ -27,8 +39,10 @@ const CART_KEY = "velvet-grind-cart";
 
 let cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
 let user = JSON.parse(localStorage.getItem(USER_KEY) || "null");
-let pendingAddProductId = null;
+let pendingAuthAction = null;
 let activePanel = null;
+let loginOtpSentTo = null;
+let loginStep = "email";
 
 const SKU_SUFFIX = /-(10g|50g|100g|250g)$/;
 
@@ -148,7 +162,66 @@ function syncProductSizeStates() {
 }
 
 function isLoggedIn() {
-  return Boolean(user && user.username);
+  return Boolean(
+    window.VelvetAuth0?.isAuthenticated() &&
+      user &&
+      user.email &&
+      user.username &&
+      /^[0-9]{10}$/.test(user.mobile || "")
+  );
+}
+
+function syncUserFromAuth0() {
+  if (!window.VelvetAuth0?.isAuthenticated()) {
+    user = null;
+    return;
+  }
+  user = window.VelvetAuth0.getAppUser();
+}
+
+function profileNeedsCompletion(profileUser) {
+  return (
+    !profileUser?.username ||
+    !/^[0-9]{10}$/.test(profileUser?.mobile || "")
+  );
+}
+
+function resetLoginForm() {
+  loginForm.reset();
+  loginOtpSentTo = null;
+  loginStep = "email";
+  loginOtpSection.hidden = true;
+  loginProfileSection.hidden = true;
+  loginOtpHint.textContent = "";
+  loginSubmitBtn.disabled = true;
+  sendOtpBtn.disabled = false;
+  sendOtpBtn.textContent = "Send code";
+  loginSubmitLabel.textContent = "Verify & sign in";
+  loginModalLead.textContent = window.VelvetAuth0?.isConfigured()
+    ? "Sign in with a one-time code sent to your email (Auth0)."
+    : "Configure Auth0 in js/config.js to enable sign-in.";
+}
+
+function showLoginOtpStep(identifier) {
+  loginStep = "otp";
+  loginOtpSection.hidden = false;
+  loginOtpHint.textContent = `Enter the 6-digit code sent to ${identifier}.`;
+  loginSubmitBtn.disabled = false;
+  loginOtpInput.focus();
+}
+
+function showLoginProfileStep(prefill) {
+  loginStep = "profile";
+  loginProfileSection.hidden = false;
+  if (prefill?.username) {
+    document.getElementById("loginUsername").value = prefill.username;
+  }
+  if (prefill?.mobile) {
+    document.getElementById("loginMobile").value = prefill.mobile;
+  }
+  loginSubmitLabel.textContent = "Complete sign in";
+  loginSubmitBtn.disabled = false;
+  document.getElementById("loginUsername").focus();
 }
 
 function formatMoney(n) {
@@ -177,7 +250,7 @@ function saveUser() {
 function updateAuthUI() {
   if (isLoggedIn()) {
     loginBtnText.textContent = user.username;
-    loginBtn.title = `${user.mobile} · ${user.address}`;
+    loginBtn.title = `${user.email} · +91 ${user.mobile}`;
     loginBtn.classList.add("is-member");
     navDivider.classList.remove("nav-hidden");
     cartBtn.classList.remove("nav-hidden");
@@ -195,12 +268,35 @@ function setOverlayVisible(visible) {
   document.body.style.overflow = visible ? "hidden" : "";
 }
 
+function clearPendingAuthAction() {
+  pendingAuthAction = null;
+}
+
+function openAuthPromptModal() {
+  activePanel = "authPrompt";
+  authPromptModal.classList.add("open");
+  authPromptModal.setAttribute("aria-hidden", "false");
+  setOverlayVisible(true);
+  authPromptSignIn.focus();
+}
+
+function closeAuthPromptModal({ clearPending = false, releaseOverlay = true } = {}) {
+  authPromptModal.classList.remove("open");
+  authPromptModal.setAttribute("aria-hidden", "true");
+  if (clearPending) clearPendingAuthAction();
+  if (activePanel === "authPrompt") {
+    activePanel = null;
+    if (releaseOverlay) setOverlayVisible(false);
+  }
+}
+
 function openLoginModal() {
+  resetLoginForm();
   activePanel = "login";
   loginModal.classList.add("open");
   loginModal.setAttribute("aria-hidden", "false");
   setOverlayVisible(true);
-  document.getElementById("loginUsername").focus();
+  document.getElementById("loginEmail").focus();
 }
 
 function closeLoginModal() {
@@ -209,17 +305,18 @@ function closeLoginModal() {
   if (activePanel === "login") {
     activePanel = null;
     setOverlayVisible(false);
+    clearPendingAuthAction();
   }
 }
 
 function openAccountModal() {
   accountDetails.innerHTML = `
-    <dt>Username</dt>
+    <dt>Full name</dt>
     <dd>${escapeHtml(user.username)}</dd>
     <dt>Mobile number</dt>
-    <dd>${escapeHtml(user.mobile)}</dd>
-    <dt>Address</dt>
-    <dd>${escapeHtml(user.address)}</dd>
+    <dd>+91 ${escapeHtml(user.mobile)}</dd>
+    <dt>Email</dt>
+    <dd>${escapeHtml(user.email)}</dd>
   `;
   activePanel = "account";
   accountModal.classList.add("open");
@@ -242,46 +339,149 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
-function requireLoginForPurchase(productId) {
-  pendingAddProductId = productId;
-  openLoginModal();
-  showToast("Please login to buy");
+function executeAuthAction(action) {
+  if (!action) return;
+  switch (action.type) {
+    case "addToCart":
+      if (action.productId) addToCart(action.productId, true);
+      break;
+    case "openCart":
+      openCart();
+      break;
+    case "checkout":
+      if (typeof window.openCheckout === "function") window.openCheckout();
+      break;
+    default:
+      break;
+  }
 }
 
-function handleLoginSubmit(e) {
-  e.preventDefault();
-  const username = document.getElementById("loginUsername").value.trim();
-  const mobile = document.getElementById("loginMobile").value.trim();
-  const address = document.getElementById("loginAddress").value.trim();
+function resumePendingAuthAction() {
+  if (!pendingAuthAction) return;
+  const action = pendingAuthAction;
+  clearPendingAuthAction();
+  executeAuthAction(action);
+}
 
-  if (!username || !mobile || !address) {
-    showToast("Fill all fields");
+function requireAuth(action) {
+  if (isLoggedIn()) {
+    executeAuthAction(action);
+    return;
+  }
+  pendingAuthAction = action;
+  openAuthPromptModal();
+}
+
+function requireLoginForPurchase(productId) {
+  requireAuth({ type: "addToCart", productId });
+}
+
+function onAuthPromptSignInClick() {
+  closeAuthPromptModal({ clearPending: false, releaseOverlay: false });
+  openLoginModal();
+}
+
+function onAuthPromptCancelClick() {
+  closeAuthPromptModal({ clearPending: true });
+}
+
+async function handleSendOtp() {
+  if (!window.VelvetAuth0?.isConfigured()) {
+    showToast("Configure Auth0 in js/config.js");
     return;
   }
 
-  if (!/^[0-9]{10}$/.test(mobile)) {
-    showToast("Enter a valid 10-digit mobile");
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showToast("Enter a valid email address");
     return;
   }
 
-  user = { username, mobile, address };
+  sendOtpBtn.disabled = true;
+  try {
+    const data = await window.VelvetAuth0.startPasswordlessOtp(email);
+    loginOtpSentTo = email;
+    showLoginOtpStep(email);
+    showToast(data.message || "Code sent");
+  } catch (err) {
+    showToast(err.message);
+    sendOtpBtn.disabled = false;
+  }
+}
+
+async function finishAuth0SignIn() {
+  syncUserFromAuth0();
+  if (profileNeedsCompletion(user)) {
+    const local = window.VelvetAuth0.getLocalProfile(user.email);
+    showLoginProfileStep(local || user);
+    return;
+  }
   saveUser();
   closeLoginModal();
   updateAuthUI();
-  showToast(`Welcome, ${username}`);
+  showToast(`Welcome, ${user.username}`);
+  resumePendingAuthAction();
+}
 
-  if (pendingAddProductId) {
-    const id = pendingAddProductId;
-    pendingAddProductId = null;
-    addToCart(id, true);
+async function handleLoginSubmit(e) {
+  e.preventDefault();
+
+  if (!window.VelvetAuth0?.isConfigured()) {
+    showToast("Configure Auth0 in js/config.js");
+    return;
+  }
+
+  loginSubmitBtn.disabled = true;
+
+  try {
+    if (loginStep === "profile") {
+      const username = document.getElementById("loginUsername").value.trim();
+      const mobile = document.getElementById("loginMobile").value.trim();
+      if (!username || !mobile) {
+        showToast("Full name and mobile are required");
+        return;
+      }
+      if (!/^[0-9]{10}$/.test(mobile)) {
+        showToast("Enter a valid 10-digit mobile number");
+        return;
+      }
+      user = window.VelvetAuth0.completeProfile({ username, mobile });
+      saveUser();
+      closeLoginModal();
+      updateAuthUI();
+      showToast(`Welcome, ${user.username}`);
+      resumePendingAuthAction();
+      return;
+    }
+
+    if (!loginOtpSentTo) {
+      showToast("Send a verification code first");
+      return;
+    }
+
+    const otp = loginOtpInput.value.trim();
+    if (!/^[0-9]{6}$/.test(otp)) {
+      showToast("Enter the 6-digit code");
+      return;
+    }
+
+    await window.VelvetAuth0.verifyPasswordlessOtp(loginOtpSentTo, otp);
+    await finishAuth0SignIn();
+  } catch (err) {
+    showToast(err.message);
+  } finally {
+    loginSubmitBtn.disabled = loginStep === "email";
   }
 }
 
 function logout() {
+  window.VelvetAuth0?.logout();
   user = null;
   saveUser();
-  pendingAddProductId = null;
+  clearPendingAuthAction();
   closeAccountModal();
+  closeAuthPromptModal({ clearPending: true });
+  clearCart(true);
   updateAuthUI();
   showToast("Logged out");
 }
@@ -397,11 +597,11 @@ function removeFromCart(sku) {
   updateCartUI();
 }
 
-function clearCart() {
+function clearCart(silent = false) {
   cart = [];
   saveCart();
   updateCartUI();
-  showToast("Cart cleared");
+  if (!silent) showToast("Cart cleared");
 }
 
 function changeQty(sku, delta) {
@@ -471,7 +671,7 @@ function updateCartUI() {
 
 function openCart() {
   if (!isLoggedIn()) {
-    requireLoginForPurchase(null);
+    requireAuth({ type: "openCart" });
     return;
   }
   activePanel = "cart";
@@ -491,6 +691,7 @@ function closeCartPanel() {
 
 function closeAllPanels() {
   closeCartPanel();
+  closeAuthPromptModal({ clearPending: true });
   closeLoginModal();
   closeAccountModal();
 }
@@ -501,7 +702,11 @@ loginBtn.addEventListener("click", () => {
 });
 
 loginForm.addEventListener("submit", handleLoginSubmit);
+sendOtpBtn.addEventListener("click", handleSendOtp);
 closeLogin.addEventListener("click", closeLoginModal);
+closeAuthPrompt.addEventListener("click", onAuthPromptCancelClick);
+authPromptSignIn.addEventListener("click", onAuthPromptSignInClick);
+authPromptCancel.addEventListener("click", onAuthPromptCancelClick);
 closeAccount.addEventListener("click", closeAccountModal);
 logoutBtn.addEventListener("click", logout);
 
@@ -530,9 +735,22 @@ document.querySelectorAll('.nav-links a[href^="#"]').forEach((link) => {
   });
 });
 
-renderProducts();
-updateCartUI();
-updateAuthUI();
+async function bootstrapApp() {
+  if (window.VelvetAuth0?.isConfigured()) {
+    await window.VelvetAuth0.init();
+    syncUserFromAuth0();
+    if (user) saveUser();
+  } else if (user && !user.auth0Sub) {
+    user = null;
+    saveUser();
+  }
+  resetLoginForm();
+  renderProducts();
+  updateCartUI();
+  updateAuthUI();
+}
+
+bootstrapApp();
 
 window.VelvetGrind = {
   get cart() {
@@ -551,7 +769,9 @@ window.VelvetGrind = {
   syncProductSizeStates,
   showToast,
   isLoggedIn,
+  requireAuth,
   openLoginModal,
+  openAuthPromptModal,
   closeCartPanel,
   clearCart,
 };

@@ -144,6 +144,21 @@
       <button type="button" class="btn btn-ghost btn-block cart-clear-btn" id="clearCartBtn" disabled>Clear cart</button>
     </div>
   </aside>
+  <div class="modal auth-prompt-modal" id="authPromptModal" aria-hidden="true" role="dialog" aria-labelledby="authPromptTitle">
+    <div class="modal-panel modal-panel-premium modal-panel-sm auth-prompt-panel">
+      <div class="modal-glow" aria-hidden="true"></div>
+      <div class="modal-accent-line" aria-hidden="true"></div>
+      <button type="button" class="close-modal" id="closeAuthPrompt" aria-label="Close">&times;</button>
+      <p class="modal-eyebrow">Velvet Grind · Members</p>
+      <h2 id="authPromptTitle">Sign in to continue</h2>
+      <p class="modal-lead auth-prompt-lead">Please sign in before adding items to your cart or completing checkout.</p>
+      <div class="auth-prompt-actions">
+        <button type="button" class="btn btn-primary btn-block" id="authPromptSignIn">Sign in</button>
+        <button type="button" class="btn btn-ghost btn-block" id="authPromptCancel">Not now</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal login-modal" id="loginModal" aria-hidden="true" role="dialog" aria-labelledby="loginModalTitle">
     <div class="modal-panel modal-panel-premium">
       <div class="modal-glow" aria-hidden="true"></div>
@@ -151,25 +166,39 @@
       <button type="button" class="close-modal" id="closeLogin" aria-label="Close">&times;</button>
       <p class="modal-eyebrow">Velvet Grind · Members</p>
       <h2 id="loginModalTitle">Sign in to shop</h2>
-      <p class="modal-lead">A refined checkout for premium coffee. Your details are kept private and used only for delivery.</p>
-      <form id="loginForm" class="login-form login-form-premium">
-        <label class="field-premium">
-          <span>Full name</span>
-          <input type="text" id="loginUsername" name="username" required autocomplete="name" placeholder="As on your order" />
+      <p class="modal-lead" id="loginModalLead">Sign in with a one-time code sent to your email (Auth0).</p>
+      <form id="loginForm" class="login-form login-form-premium" novalidate>
+        <label class="field-premium" id="loginEmailField">
+          <span>Email <span class="field-required">*</span></span>
+          <input type="email" id="loginEmail" name="email" required autocomplete="email" placeholder="you@example.com" />
         </label>
-        <label class="field-premium">
-          <span>Mobile number</span>
-          <input type="tel" id="loginMobile" name="mobile" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="+91 · 10 digits" />
-        </label>
-        <label class="field-premium">
-          <span>Delivery address</span>
-          <textarea id="loginAddress" name="address" required rows="3" placeholder="House, street, city, PIN"></textarea>
-        </label>
-        <button type="submit" class="btn btn-primary btn-block btn-premium-submit">
-          <span>Enter the collection</span>
-        </button>
+        <div id="loginOtpSection" class="login-otp-section" hidden>
+          <label class="field-premium">
+            <span>Verification code <span class="field-required">*</span></span>
+            <input type="text" id="loginOtp" name="otp" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" />
+          </label>
+          <p class="login-otp-hint" id="loginOtpHint"></p>
+        </div>
+        <div id="loginProfileSection" class="login-otp-section" hidden>
+          <p class="login-otp-hint">Complete your profile for delivery and checkout.</p>
+          <label class="field-premium">
+            <span>Full name <span class="field-required">*</span></span>
+            <input type="text" id="loginUsername" name="username" autocomplete="name" placeholder="As on your order" />
+          </label>
+          <label class="field-premium">
+            <span>Mobile number <span class="field-required">*</span></span>
+            <input type="tel" id="loginMobile" name="mobile" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="+91 · 10 digits" />
+          </label>
+        </div>
+        <div class="login-form-actions">
+          <button type="button" class="btn btn-ghost btn-block" id="sendOtpBtn">Send code</button>
+          <button type="submit" class="btn btn-primary btn-block btn-premium-submit" id="loginSubmitBtn" disabled>
+            <span id="loginSubmitLabel">Verify &amp; sign in</span>
+          </button>
+        </div>
       </form>
-      <p class="modal-footnote">By continuing, you agree to receive order updates on your mobile.</p>
+      <p class="modal-footnote">Delivery address is confirmed at checkout.</p>
+      <p class="modal-footnote">By continuing, you agree to receive order updates on your mobile and email.</p>
     </div>
   </div>
 
@@ -263,6 +292,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/products.js"></script>
+  <script src="js/auth0.js"></script>
   <script src="js/app.js"></script>
   <script src="js/checkout.js"></script>
 </body>
