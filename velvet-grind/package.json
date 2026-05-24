@@ -1,0 +1,19 @@
+{
+  "name": "velvet-grand",
+  "version": "1.0.0",
+  "description": "Velvet Grind payment API — Razorpay order create and verify",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "razorpay": "^2.9.4"
+  }
+}

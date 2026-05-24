@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Velvet Grind — premium coffee powder only. Ten artisan flavours, four sizes each. Single-origin beans, slow-roasted and micro-milled." />
+  <title>Velvet Grind | Premium Coffee Powder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav">
+      <a href="#" class="logo">Velvet <span>Grind</span></a>
+      <ul class="nav-links">
+        <li><a href="#flavours">Flavours</a></li>
+        <li><a href="#quality">Quality</a></li>
+        <li><a href="#sizes">Sizes</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions" id="navActions">
+        <button type="button" class="login-btn premium-auth-btn" id="loginBtn">
+          <span class="auth-btn-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </span>
+          <span class="auth-btn-text" id="loginBtnText">Member Login</span>
+        </button>
+        <span class="nav-actions-divider nav-hidden" id="navDivider" aria-hidden="true"></span>
+        <button type="button" class="cart-btn premium-cart-btn nav-hidden" id="cartBtn" aria-label="Open cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6L5 3H2"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="shopView">
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <p class="eyebrow">Coffee powder · Nothing else</p>
+        <h1>Premium ground coffee,<br />crafted to the gram.</h1>
+        <p class="hero-lead">Ten signature flavours. Four precise weights — 10g, 50g, 100g, and 250g. Every batch is single-origin, slow-roasted, and micro-milled for a velvet finish in your cup.</p>
+        <div class="hero-actions">
+          <a href="#flavours" class="btn btn-primary">Explore flavours</a>
+          <a href="#quality" class="btn btn-ghost">Our standard</a>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div><strong>10</strong><span>Flavours</span></div>
+        <div><strong>4</strong><span>Sizes each</span></div>
+        <div><strong>100%</strong><span>Coffee powder</span></div>
+      </div>
+    </section>
+
+    <section class="sizes-banner" id="sizes">
+      <h2>Choose your weight</h2>
+      <p>Every flavour is available in exactly four pack sizes — from a tasting portion to your daily ritual.</p>
+      <div class="size-pills">
+        <div class="size-pill"><span class="weight">10g</span><span class="label">Taster</span></div>
+        <div class="size-pill"><span class="weight">50g</span><span class="label">Weekender</span></div>
+        <div class="size-pill"><span class="weight">100g</span><span class="label">Regular</span></div>
+        <div class="size-pill featured"><span class="weight">250g</span><span class="label">Reserve</span></div>
+      </div>
+    </section>
+
+    <section class="flavours" id="flavours">
+      <div class="section-head">
+        <p class="eyebrow">The collection</p>
+        <h2>Ten flavours. Forty offerings.</h2>
+        <p>Select a flavour, then pick 10g, 50g, 100g, or 250g. All premium. All powder.</p>
+      </div>
+      <div class="filter-bar">
+        <button type="button" class="filter active" data-filter="all">All</button>
+        <button type="button" class="filter" data-filter="single">Single origin</button>
+        <button type="button" class="filter" data-filter="blend">Signature blend</button>
+        <button type="button" class="filter" data-filter="infused">Infused</button>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <section class="quality" id="quality">
+      <div class="quality-inner">
+        <div class="quality-text">
+          <p class="eyebrow">Premium by design</p>
+          <h2>Quality you can taste in the first sip.</h2>
+          <ul class="quality-list">
+            <li><strong>Single-origin sourcing</strong> — beans traced to farm and harvest lot.</li>
+            <li><strong>Slow roast profile</strong> — developed in small batches for full body without bitterness.</li>
+            <li><strong>Micro-milled powder</strong> — consistent granule size for even extraction every brew.</li>
+            <li><strong>Nitrogen-flushed packs</strong> — aroma and freshness locked from our roastery to your kitchen.</li>
+            <li><strong>No fillers, ever</strong> — 100% coffee powder. We do not sell beans, pods, or accessories.</li>
+          </ul>
+        </div>
+        <div class="quality-cards">
+          <article class="q-card">
+            <span class="q-icon">01</span>
+            <h3>Grade A beans only</h3>
+            <p>Screened for defects. Density-tested. Rejected lots never reach the grinder.</p>
+          </article>
+          <article class="q-card">
+            <span class="q-icon">02</span>
+            <h3>Roasted within 48 hours of milling</h3>
+            <p>Peak volatile oils preserved at the moment of grinding.</p>
+          </article>
+          <article class="q-card">
+            <span class="q-icon">03</span>
+            <h3>Third-party cupping score 84+</h3>
+            <p>Every flavour batch is scored by certified Q graders before release.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="contact-box">
+        <h2>Wholesale &amp; enquiries</h2>
+        <p>Velvet Grind supplies premium coffee powder to cafés, hotels, and discerning home brewers.</p>
+        <a href="mailto:hello@velvetgrind.coffee" class="btn btn-primary">hello@velvetgrind.coffee</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="shopFooter">
+    <p class="logo-footer">Velvet <span>Grind</span></p>
+    <p>Premium coffee powder · 10 flavours · 10g · 50g · 100g · 250g</p>
+    <p class="copy">&copy; 2026 Velvet Grind. All rights reserved.</p>
+  </footer>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="cart-header">
+      <h2>Your selection</h2>
+      <button type="button" class="close-cart" id="closeCart" aria-label="Close cart">&times;</button>
+    </div>
+    <ul class="cart-items" id="cartItems"></ul>
+    <div class="cart-footer">
+      <p class="cart-total">Total: <span id="cartTotal">₹0</span></p>
+      <button type="button" class="btn btn-primary btn-block" id="checkoutBtn">Proceed to checkout</button>
+      <button type="button" class="btn btn-ghost btn-block cart-clear-btn" id="clearCartBtn" disabled>Clear cart</button>
+    </div>
+  </aside>
+  <div class="modal login-modal" id="loginModal" aria-hidden="true" role="dialog" aria-labelledby="loginModalTitle">
+    <div class="modal-panel modal-panel-premium">
+      <div class="modal-glow" aria-hidden="true"></div>
+      <div class="modal-accent-line" aria-hidden="true"></div>
+      <button type="button" class="close-modal" id="closeLogin" aria-label="Close">&times;</button>
+      <p class="modal-eyebrow">Velvet Grind · Members</p>
+      <h2 id="loginModalTitle">Sign in to shop</h2>
+      <p class="modal-lead">A refined checkout for premium coffee. Your details are kept private and used only for delivery.</p>
+      <form id="loginForm" class="login-form login-form-premium">
+        <label class="field-premium">
+          <span>Full name</span>
+          <input type="text" id="loginUsername" name="username" required autocomplete="name" placeholder="As on your order" />
+        </label>
+        <label class="field-premium">
+          <span>Mobile number</span>
+          <input type="tel" id="loginMobile" name="mobile" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="+91 · 10 digits" />
+        </label>
+        <label class="field-premium">
+          <span>Delivery address</span>
+          <textarea id="loginAddress" name="address" required rows="3" placeholder="House, street, city, PIN"></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block btn-premium-submit">
+          <span>Enter the collection</span>
+        </button>
+      </form>
+      <p class="modal-footnote">By continuing, you agree to receive order updates on your mobile.</p>
+    </div>
+  </div>
+
+  <div class="modal account-modal" id="accountModal" aria-hidden="true" role="dialog" aria-labelledby="accountModalTitle">
+    <div class="modal-panel modal-panel-premium modal-panel-sm">
+      <div class="modal-glow" aria-hidden="true"></div>
+      <div class="modal-accent-line" aria-hidden="true"></div>
+      <button type="button" class="close-modal" id="closeAccount" aria-label="Close">&times;</button>
+      <p class="modal-eyebrow">Your membership</p>
+      <h2 id="accountModalTitle">Account</h2>
+      <dl class="account-details account-details-premium" id="accountDetails"></dl>
+      <button type="button" class="btn btn-ghost btn-block btn-premium-ghost" id="logoutBtn">Sign out</button>
+    </div>
+  </div>
+
+  <section id="checkoutFlow" class="checkout-flow" hidden>
+    <div class="checkout-inner">
+      <nav class="checkout-steps" aria-label="Checkout progress">
+        <span class="checkout-step active" data-step-indicator="order">Order</span>
+        <span class="checkout-step-divider" aria-hidden="true"></span>
+        <span class="checkout-step" data-step-indicator="personal">Personal</span>
+        <span class="checkout-step-divider" aria-hidden="true"></span>
+        <span class="checkout-step" data-step-indicator="payment">Payment</span>
+      </nav>
+
+      <div id="checkoutOrder" class="checkout-panel">
+        <p class="modal-eyebrow">Velvet Grind · Checkout</p>
+        <h1 class="checkout-title">Your order</h1>
+        <p class="checkout-lead">Same coffees are listed together, line by line.</p>
+        <div id="checkoutOrderList" class="checkout-order-list" role="list"></div>
+        <p class="checkout-order-total">Total: <span id="checkoutOrderTotal">₹0</span></p>
+        <div class="checkout-actions">
+          <button type="button" class="btn btn-primary btn-block btn-premium-submit" id="checkoutContinueToPersonal">Continue to personal details</button>
+          <button type="button" class="btn btn-ghost btn-block" id="checkoutBackToShopFromOrder">Back to shop</button>
+        </div>
+      </div>
+
+      <div id="checkoutPersonal" class="checkout-panel" hidden>
+        <p class="modal-eyebrow">Velvet Grind · Checkout</p>
+        <h1 class="checkout-title">Personal details</h1>
+        <p class="checkout-lead">Confirm your delivery information.</p>
+        <form id="personalForm" class="login-form login-form-premium">
+          <label class="field-premium">
+            <span>Full name</span>
+            <input type="text" id="checkoutName" name="name" required autocomplete="name" placeholder="As on your order" />
+          </label>
+          <label class="field-premium">
+            <span>Mobile number</span>
+            <input type="tel" id="checkoutMobile" name="mobile" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="+91 · 10 digits" />
+          </label>
+          <label class="field-premium">
+            <span>Delivery address</span>
+            <textarea id="checkoutAddress" name="address" required rows="3" placeholder="House, street, city, PIN"></textarea>
+          </label>
+        </form>
+        <div class="checkout-actions">
+          <button type="submit" form="personalForm" class="btn btn-primary btn-block btn-premium-submit">Continue to payment</button>
+          <button type="button" class="btn btn-ghost btn-block" id="checkoutBackToOrder">Back to order</button>
+        </div>
+      </div>
+
+      <div id="checkoutPayment" class="checkout-panel" hidden>
+        <p class="modal-eyebrow">Velvet Grind · Checkout</p>
+        <h1 class="checkout-title">Payment</h1>
+        <p class="checkout-order-total">Order total: <span id="checkoutTotal">₹0</span></p>
+        <form id="paymentForm" class="login-form login-form-premium">
+          <p class="checkout-lead checkout-payment-note">
+            Your order is sent to our team via Google Form. We will contact you to confirm payment and delivery.
+          </p>
+          <label class="field-premium">
+            <span>Mode of payment</span>
+            <select id="checkoutPaymentMode" name="paymentMode" required>
+              <option value="">Select payment method</option>
+              <option value="UPI">UPI</option>
+              <option value="Debit / Credit card">Debit / Credit card</option>
+              <option value="Cash on delivery">Cash on delivery</option>
+            </select>
+          </label>
+        </form>
+        <div class="checkout-actions">
+          <button type="submit" form="paymentForm" class="btn btn-primary btn-block btn-premium-submit">Place order</button>
+          <button type="button" class="btn btn-ghost btn-block" id="checkoutBackToPersonal">Back</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>
